@@ -36,10 +36,10 @@ def synthUnittest(object:object, synth_object:object) -> bool:
 
     try: 
         if (not hasattr(object, "__unittest_specs__")):
-            format.warn_msg("No unittest specifications given for " + synth_object.__name__)
+            format.warn_msg("No unittests provided to validate, moving onto property tests")
             return True
         
-        synth_object.__unittest_specs__ = object.__unittest_specs__
+        synth_object.__unittest_specs__ = object.__unittest_specs__s
 
         for spec in synth_object.__unittest_specs__:  
             suite = unittest.TestLoader().loadTestsFromTestCase(spec)

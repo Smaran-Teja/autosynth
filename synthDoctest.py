@@ -82,13 +82,13 @@ def synthDoctest(object:object, synth_object:object, environment: dict[str, Any]
 
     #1) Case when there are no tests: 
     if(len(runnerResults) == 0):
-        format.warn_msg("No doctests provided to validate, moving onto property tests")
+        format.warn_msg("No doctests provided to validate, moving onto unittests")
         return True
 
 
     #2)Condition where all tests pass
     if(not (hasErrors(runnerResults))):
-        format.pending_msg("✓ All doctests pass, moving onto property tests now")
+        format.pending_msg("✓ All doctests pass, moving onto unittests now")
         return True
     
     

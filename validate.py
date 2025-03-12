@@ -217,7 +217,9 @@ def validate(object: object, environment: dict[str, Any]):
         if (not synthDoctest(object, synth_object, environment)):
             format.test_failure("[synth: Doctests] " + object.__name__ + ": Didn't move to unittests, failed at doctests")
 
-            if(synth_object.__runningTest__ != None and synth_object.__runningTest__ == failingTest):
+            if(hasattr(synth_object, "_running_Test__") and 
+               synth_object.__runningTest__ != None and 
+               synth_object.__runningTest__ == failingTest):
                 methodTries += 1
             else:
                 methodTries = 1

@@ -182,7 +182,7 @@ def synthdepend(*dependents):
 				if not dependent in GROUPS:
 					raise Exception(f"Given a string dependent, but dependent isn't a known group: {dependent}")
 				
-				print(GROUPS[dependent])
+				#print(GROUPS[dependent])
 				
 				for obj in GROUPS[dependent]:
 					object.__synth_dependents__.append(obj)
