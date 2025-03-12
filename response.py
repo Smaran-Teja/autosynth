@@ -1,5 +1,3 @@
-
-
 def extract(str, only = ("class", "def")):
     if not "```" in str:
         # in this case, our best guess is that it actually just

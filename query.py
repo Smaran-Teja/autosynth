@@ -1,9 +1,9 @@
 import os
 from openai import OpenAI
 from typing import List
-from . import utils
-from . import format_utils as format
-from . import globals
+import utils
+import format_utils as format
+import globals
 from inspect import getsourcelines
 from dotenv import load_dotenv
 import re 

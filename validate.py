@@ -1,17 +1,17 @@
 from typing import Any
 from dotenv import load_dotenv
 load_dotenv()
-from synth.lib.synthUnittest import synthUnittest
-from synth.lib.synthDoctest import synthDoctest
-from synth.lib.synthPBT import synthPBT
+from synthUnittest import synthUnittest
+from synthDoctest import synthDoctest
+from synthPBT import synthPBT
 from inspect import getsourcelines
 import traceback
-from . import cache
-from . import query
-from . import response
-from . import execute
-from . import format_utils as format
-from . import globals
+import cache
+import query
+import response
+import execute
+import format_utils as format
+import globals
 import inspect
 
 class NotSynthesized(Exception):

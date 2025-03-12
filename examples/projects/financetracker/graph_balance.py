@@ -1,5 +1,5 @@
-from synth.examples.projects.financetracker.finance import ExpenseCategory, ExpenseTracker, display_money
-from synth.lib.synth import synth, synth_start, synthdepend, specifies
+from examples.projects.financetracker.finance import ExpenseCategory, ExpenseTracker, display_money
+from synth import synth, synth_start, synthdepend, specifies
 
 @synth()
 @synthdepend("fin-a")

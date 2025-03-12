@@ -1,8 +1,8 @@
 import inspect
-from synth.lib.validate import validate
-from synth.lib import globals as globs
+from validate import validate
+import globals as globs
 from typing import Any
-from . import globals
+import globals
 
 
 class SpecifiesPair:

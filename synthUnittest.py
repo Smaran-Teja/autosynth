@@ -4,7 +4,7 @@ import unittest
 from dotenv import load_dotenv
 load_dotenv()
 import traceback
-from . import format_utils as format
+import format_utils as format
 from io import StringIO
 
 

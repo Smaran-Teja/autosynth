@@ -1,5 +1,5 @@
 import unittest
-from synth.lib.synth import group, synth, synth_start, synthdepend, specifies
+from synth import group, synth, synth_start, synthdepend, specifies
 from enum import Enum
 
 class ExpenseCategory(Enum):
