@@ -1,0 +1,3 @@
+names = []
+
+print(", ".join(names))

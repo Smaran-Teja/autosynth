@@ -217,18 +217,8 @@ def validate(object: object, environment: dict[str, Any]):
         if (not synthDoctest(object, synth_object, environment)):
             format.test_failure("[synth: Doctests] " + object.__name__ + ": Didn't move to unittests, failed at doctests")
 
-            if(hasattr(synth_object, "_running_Test__") and 
-               synth_object.__runningTest__ != None and 
-               synth_object.__runningTest__ == failingTest):
-                methodTries += 1
-            else:
-                methodTries = 1
-                failingTest = synth_object.__runningTest__
             #reset environment
             environment[object.__name__] = object
-            if(methodTries > initialTries * 2):
-                format.test_failure(f"\n\n[synth: Validation] {object.__name__}: ABANDONING: couldn't synthesize {synth_object.__runningTest__.doctstring} in {initialTries} attempts")
-                break
             continue
 
         format.pending_msg("", end="\n\n")

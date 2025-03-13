@@ -69,7 +69,6 @@ def synthDoctest(object:object, synth_object:object, environment: dict[str, Any]
         for i in range(len(class_method_names)):
             format.pending_msg("Running tests in \"" + class_method_names[i] + "\"...")
             for test in finder.find(class_methods[i], class_method_names[i], globs=environment):
-                synth_object.__runningTest__ = test 
                 runner.run(test, compileflags=None,  out = lambda x: runnerResults.append(x))
 
     except Exception as e:
