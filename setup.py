@@ -4,7 +4,12 @@ with open("app/README.md", "r") as f:
     long_description = f.read()
 
 with open("requirements.txt", "r") as f:
-    [line.strip() for line in f if line.strip() and not line.startswith("#")]
+    requirements = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+
+with open('contributors.txt', "r") as f:
+    lines = [line.strip() for line in f]
+    author_str = lines[0]
+    emails_str = lines[1]
 
 setup(
     name="autosynth",
@@ -15,8 +20,8 @@ setup(
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://github.com/Smaran-Teja/autosynth",
-    author="Smaran Teja, Daniel Patterson, Rachel Chen, Lukas Tegge",
-    author_email="smaranteja32@gmail.com, dbp@dbpmail.net, ...",
+    author=author_str, 
+    author_email=emails_str,
     license="",
     classifiers=[],
     install_requires=[

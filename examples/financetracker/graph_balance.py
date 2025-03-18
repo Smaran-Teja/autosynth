@@ -1,5 +1,5 @@
 from finance import ExpenseCategory, ExpenseTracker, display_money
-from app.autosynth.src.synth import synth, synth_start, synthdepend, specifies
+from autosynth import synth, synth_start, synthdepend, specifies, group
 
 @synth()
 @synthdepend("fin-a")
