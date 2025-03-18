@@ -13,6 +13,8 @@
 
 3. run `python3 setup.py bdist_wheel sdist` 
 
+4. run `pip install .`
+
 4. run `make finance` to run the finance example directly
 
 
