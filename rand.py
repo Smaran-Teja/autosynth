@@ -1,3 +1,0 @@
-names = []
-
-print(", ".join(names))
