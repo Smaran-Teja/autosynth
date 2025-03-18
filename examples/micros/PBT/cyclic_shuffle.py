@@ -1,4 +1,4 @@
-from synth.lib.synth import synth_start, synth, specifies
+from synth import synth_start, synth, specifies
 from hypothesis import given, strategies as st
 import unittest
 

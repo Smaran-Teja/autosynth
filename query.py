@@ -8,9 +8,6 @@ from inspect import getsourcelines
 from dotenv import load_dotenv
 import re 
 
-load_dotenv()
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-
 class Query:
     def __init__(self):
         self.conversation = [{"role": "system", "content": "You are an assistant who completes Python functions or classes given names, docstrings, and assertions that must pass. You must pay attention to any doctests given in the docstring, and also to any property-based tests given separately."}]
@@ -115,6 +112,7 @@ class Query:
                 return
         else:
         # Request response from OPEN AI and extract the content recieved
+            client = OpenAI(api_key=globals.OPENAI_API_KEY)
             resp = client.chat.completions.create(model="gpt-4o", messages=self.conversation).choices[0].message.model_dump()
             # model_dump() includes these fields that make subsequent queries fail
             del resp["tool_calls"]

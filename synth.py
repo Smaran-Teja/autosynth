@@ -1,4 +1,5 @@
 import inspect
+import os
 from validate import validate
 import globals as globs
 from typing import Any
@@ -212,13 +213,22 @@ def addNonSynthDepsToEnvironment(object: object, environment: dict[str, Any]):
 
 
 
-def synth_start(environment: dict[str, Any]):
+def synth_start(environment: dict[str, Any], config_file_name = "config.json", config_file_path = ""):
 	'''
 	Begins synthesizing object after collecting all objects with their list of specifications in the global SYNTH_LIST.
 	Each object is then validated in the provided environment, updating the environment as we process objects. 
 	'''
-	#print(GROUPS)
-	#adding all required modules to environemnt.
+
+
+	#Use pwd + config_file_name as address of config file
+	if (config_file_path == ""):
+		current_directory = os.getcwd()
+		config_file_path = os.path.join(current_directory, config_file_name)
+	
+	#print(f"Current directory: {config_file_path}")
+	globals.load_config(config_file_path)
+
+	#adding all required modules to environment.
 	for (frm, imp, az, module) in globals.IMPORTS:
 		if az != "":
 			environment[az] = module
@@ -236,20 +246,6 @@ def synth_start(environment: dict[str, Any]):
 		for dependent in obj.__synth_dependents__:
 			if(hasattr(dependent, "__to_synthesize__")):
 				synth_deps[obj.__name__].append(dependent.__name__)
-	
-	
-	#print("Dependents (synth) are as follows: ")
-	#for key, value in synth_deps.items():
-	#	print(f"{key}: {value}")
-
-	
-	#print("\n\nAfter topologically sorting synth dependencies, the following is the evaluation order:")
-	#print(list(toposort(synth_deps)))
-
-
-
-	#for specPair in SYNTH_LIST:
-	#	print(specPair.getObject().__name__)
 	
 	env = environment
 	for specPair in SYNTH_LIST:

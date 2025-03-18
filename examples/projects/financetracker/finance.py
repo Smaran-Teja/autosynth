@@ -1,3 +1,4 @@
+import os
 import unittest
 from synth import group, synth, synth_start, synthdepend, specifies
 from enum import Enum
@@ -173,6 +174,8 @@ class TestExpenseTracker(unittest.TestCase):
         self.tracker.purchase("2024-01-02", 70, expense_category = ExpenseCategory.PERSONAL)
         self.assertEqual(self.tracker.total_expenses(), 70)
         self.assertEqual(self.tracker.total_gains(), 30)
+
+
 
 synth_start(globals())
 
