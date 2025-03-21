@@ -7,7 +7,7 @@ import re
 
 class Query:
     def __init__(self):
-        self.conversation = [{"role": "system", "content": "You are an assistant who completes Python functions or classes given names, docstrings, and assertions that must pass. You must pay attention to any doctests given in the docstring, and also to any property-based tests given separately."}]
+        self.conversation = [{"role": "system", "content": "You are an assistant who completes Python functions or classes given names, docstrings, and assertions that must pass. You must pay attention to any doctests given in the docstring, and also to any property-based tests/unittest classes given separately."}]
         self.dependents = [] # array of object the requested synthesized objects could depend on
 
     def initial(self,object):

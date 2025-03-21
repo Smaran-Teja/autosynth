@@ -1,5 +1,6 @@
-from finance import ExpenseCategory, ExpenseTracker, display_money
-from autosynth import synth, synth_start, synthdepend, specifies, group
+from app.autosynth.src.synth import synth, synth_start, synthdepend, specifies, group, setConfig
+setConfig()
+from examples.financetracker.finance import ExpenseCategory, ExpenseTracker, display_money
 
 @synth()
 @synthdepend("fin-a")
@@ -10,7 +11,9 @@ def graph_balance(tracker: ExpenseTracker, start_date: str, end_date: str):
     """
 
 
-synth_start(globals())
+
+
+synth_start()
 
 if __name__ == "__main__":
     tracker = ExpenseTracker(0)
@@ -18,6 +21,6 @@ if __name__ == "__main__":
     tracker.purchase("2024-01-02", 70, expense_category=ExpenseCategory.PERSONAL)
     tracker.report_earning("2024-01-03", 200)
     tracker.purchase("2024-01-04", 150, expense_category=ExpenseCategory.BUSINESS)
+    print(tracker.any_overspend())
 
-
-    graph_balance(tracker, "2024-01-01", "2024-01-31") #comment this line if you don't want it to run
+    graph_balance(tracker, "2024-01-01", "2024-01-31") #comment this line if you don't want it to display the graph

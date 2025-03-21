@@ -1,7 +1,10 @@
+import inspect
 import unittest
-from autosynth import group, synth, synth_start, synthdepend, specifies
+from app.autosynth.src.synth import group, synth, synth_start, synthdepend, specifies
 from enum import Enum
+import dill
 
+@group("fin-a")
 class ExpenseCategory(Enum):
     BUSINESS = 1
     PERSONAL = 2
@@ -71,7 +74,7 @@ class ExpenseTracker:
     
 
     def report_earning(self, date: str, amount: float):
-        """c
+        """
         Records the earning by converting the given date in "YYYY-MM-DD" form into a date object
         """
     
@@ -157,9 +160,8 @@ def display_money(tracker):
 
 @specifies("ExpenseTracker")
 class TestExpenseTracker(unittest.TestCase):
-    
-    '''
-    Test class for Expense Tracker
+    ''' 
+    Test class for Expense Tracker 
     '''
     def setUp(self):
         self.tracker = ExpenseTracker(0)
@@ -175,16 +177,7 @@ class TestExpenseTracker(unittest.TestCase):
         self.assertEqual(self.tracker.total_gains(), 30)
 
 
-
-synth_start(globals())
-
-
-
-
-
-
-
-
+synth_start()
 
 if (__name__ == "__main__"):
     tracker = ExpenseTracker(0)
@@ -192,7 +185,7 @@ if (__name__ == "__main__"):
     tracker.purchase("2024-01-02", 70, expense_category=ExpenseCategory.PERSONAL)
     tracker.report_earning("2024-01-03", 200)
     tracker.purchase("2024-01-04", 150, expense_category=ExpenseCategory.BUSINESS)
-    display_money(tracker)
+    #display_money(tracker)
     print(tracker.interest_accrued ("2024-01-01", "2024-01-31", 4.5))
 
 

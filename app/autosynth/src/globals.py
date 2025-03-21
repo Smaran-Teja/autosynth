@@ -13,7 +13,7 @@ CACHE_FLAG = None
 SHOW_GPT_CONTENT = None
 MOCK_OPENAI = None
 OPENAI_API_KEY = None
-
+HAS_CONFIG = False
 
 IMPORTS = [
   # 4-tuples of form ({from: str}, {import: str}, {as: str}, {lib: library module})
@@ -35,7 +35,8 @@ def load_config(json_path: str):
   '''
   Load and set the configuration parameters from the provided json file path
   '''
-
+  global HAS_CONFIG
+  HAS_CONFIG = True
   # Open and read the JSON file
   with open(json_path, 'r') as file:
     global OPENAI_API_KEY
@@ -60,5 +61,6 @@ def load_config(json_path: str):
     BASE_NUM_ATTEMPTS = data["BASE_NUM_ATTEMPTS"]
     CACHE_FLAG = data["CACHE_FLAG"]
     SHOW_GPT_CONTENT = data["SHOW_GPT_CONTENT"]
+  
     
     

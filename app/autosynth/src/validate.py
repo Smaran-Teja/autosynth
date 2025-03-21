@@ -73,22 +73,6 @@ def queryllm(object: object) -> str:
     format.gpt_code(code, globals.SHOW_GPT_CONTENT)
 
     return code
-    
-
-def valid_dependencies(object, env) -> bool:
-    '''
-    Checks that all the dependencies that were supposed to be synthesized, 
-    have been successfully synthesized.
-
-    For use in layered synthesis, where dependents are also synthesized.
-    '''
-    for dep in object.__synth_dependents__:
-        latest_dep = env[dep.__name__] #in synthdepend(...), we pass in the dependent object itself, not its name 
-                                       #this line is to get the latest object with that name (since it changes after synthesis)
-        if hasattr(latest_dep, "__to_synthesize__") and latest_dep.__to_synthesize__:
-            return False
-    return True
-
 
 def process_cached(object, environment) -> object: 
     '''
@@ -103,8 +87,6 @@ def process_cached(object, environment) -> object:
 
     format.pending_msg("✓ (found cached response, not validating)")
     
-    environment[object.__name__] = synth_object
-    
     # no need to test, etc: it was done before caching
     return synth_object
 
@@ -116,8 +98,6 @@ def total_attempts(object: object) -> int:
 
     Ignores first class method (a single method class is retried as many times as a single object)
     '''
-    
-
     num_extra_tries = 0 
 
     for method_name in dir(object):
@@ -148,44 +128,20 @@ def synth_start_message(attempt: int, num_attempts: int,  name: str):
         format.title_msg(f"\n\n\n[synth: Doctests + PBT] {name}")
 
 
-def update_synth_deps(object: object, environment: dict[str: Any]):
-    '''
-    Updates provided synth deps of the object to latest in environment with same name
-    '''
-    cur_deps = object.__synth_dependents__
-    new_deps = []
-    for dep in cur_deps:
-        if dep.__name__ in environment:
-            new_deps.append(environment[dep.__name__])
-        else:
-            new_deps.append(dep)
-    object.__synth_dependents__ = new_deps
-    return object
-
-
 def validate(object: object, environment: dict[str, Any]): 
     '''
     Returns the new environment after (attempting to) synthesize object.
     '''
-
-    # check all dependencies that were tagged by synth have been synthesized
-    if not valid_dependencies(object, environment):
-        format.test_failure(f"[synth: Validation] {object.__name__}: Abandoning: unsynthesized dependency. ")
-        return False
     
     #Check cache
     if cache.lookup(cache.key(object)) and object.__use_cache__ == True:
         format.title_msg("\n\nFound object in cache...")
-        process_cached(object, environment)
-        return environment
+        synth_object = process_cached(object, environment) 
+        environment[object.__name__] = synth_object
+        return synth_object
 
-    #Checking if method is failing on the same method to not use all object's tries on one method
-    initialTries = object.__num_tries__
-    methodTries = 0
-    failingTest = ""
 
     num_attempts = total_attempts(object)
-    object = update_synth_deps(object, environment)
 
     #Master for loop for testing both doctests and property tests
     for attempt in range(num_attempts):
@@ -240,7 +196,7 @@ def validate(object: object, environment: dict[str, Any]):
 
         if(synthPBT(object, synth_object)): # condition when everything passes
             process_valid_synth(object, synth_object, code)
-            return environment
+            return synth_object
         
         else: # failing condition: PBT only
             format.test_failure(f"[synth: PBT] {synth_object.__name__}: property tests failed") 

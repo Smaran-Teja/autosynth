@@ -1,9 +1,17 @@
+from enum import Enum
 import inspect
 import os
 from .validate import validate
 from . import globals as globs
 from typing import Any
 from . import globals
+from . import format_utils as format
+
+
+class ExpenseCategory(Enum):
+    BUSINESS = 1
+    PERSONAL = 2
+    MISC = 3
 
 
 class SpecifiesPair:
@@ -15,14 +23,14 @@ class SpecifiesPair:
 		self.__unittest_specs__ : list[object] = [] # list of unittest TestCase classes for testing
 		self.__objectName__ : str = ""
 		self.__object__ : object = None # any object, either function or class type
-		
-	
-	def addObject(self, newObject: object):
+		self.__globals_env__ : dict = None
+
+	def addObject(self, newObject: object, env: dict):
 		'''
 		Attempts to add an object to this pair, printing an  error if they are not compatible through name
 		'''
 		if(self.__object__ != None or (self.__objectName__ != "" and newObject.__name__ != self.__objectName__)):
-			print("FATAL ERROR: OBJECT FOR SPECIFICATIONS ATTEMPTING TO BE OVERRIDEN")
+			format.test_failure("FATAL ERROR: OBJECT FOR SPECIFICATIONS ATTEMPTING TO BE OVERRIDEN")
 		self.__object__ = newObject
 		self.__objectName__ = self.__object__.__name__
 		for pbt_spec in self.__pbt_specs__:
@@ -30,6 +38,8 @@ class SpecifiesPair:
 
 		for unittest_spec in self.__unittest_specs__:
 			self.__addUnitTestSpec__(unittest_spec)
+		
+		self.__globals_env__ = env
 
 
 	def addSpecification(self, spec: object, name: str):
@@ -39,7 +49,7 @@ class SpecifiesPair:
 		if(self.__objectName__ == ""):
 			self.__objectName__ = name
 		if(name != self.__objectName__):
-			print("FATAL ERROR: OBJECT FOR SPECIFICATIONS ATTEMPTING TO BE OVERRIDEN")
+			format.test_failure("FATAL ERROR: OBJECT FOR SPECIFICATIONS ATTEMPTING TO BE OVERRIDEN")
 		
 		if inspect.isclass(spec):
 			self.__unittest_specs__.append(spec)
@@ -80,10 +90,19 @@ class SpecifiesPair:
 		Returns the object of this pair.
 		'''
 		if(not self.hasObject()):
-			print("FATAL ERROR: SPECIFICATIONS NOT MATCHED WITH OBJECT")
+			format.test_failure("FATAL ERROR: SPECIFICATIONS NOT MATCHED WITH OBJECT")
 		else:
 			return self.__object__
 	
+	def getEnv(self):
+		'''
+		Returns the object of this pair.
+		'''
+		if(not self.hasObject()):
+			format.test_failure("FATAL ERROR: SPECIFICATIONS NOT MATCHED WITH OBJECT/ENV")
+		else:
+			return self.__globals_env__
+		
 	def getObjectName(self):
 		'''
 		Return the name of the object of this pair
@@ -94,12 +113,12 @@ class SpecifiesPair:
 
 # Keeps track of all objects and their specifications (property test functions)
 SYNTH_LIST: list[SpecifiesPair] = [] 
-
+SYNTHESIZED_ENV: dict = {} # all objects that have been synthesized
 
 #keeps track of groups and their member objects
 GROUPS: dict[str, list[object]] = {}
 
-def synth(num_tries : int = globs.BASE_NUM_ATTEMPTS, cache : bool = globs.CACHE_FLAG):
+def synth(num_tries : int = None, cache : bool = globs.CACHE_FLAG):
 	'''
 	Function that wraps the decorator, which allows user to specify the base retry count.
 
@@ -110,7 +129,11 @@ def synth(num_tries : int = globs.BASE_NUM_ATTEMPTS, cache : bool = globs.CACHE_
 		'''
 		Decorator that adds the object to list, to be synthesized once synth_start is called
 		'''
-		obj.__num_tries__ = num_tries
+
+		caller_env = inspect.stack()[1].frame.f_globals # hacky way to get the globals environment of caller
+
+		
+		obj.__num_tries__ = globs.BASE_NUM_ATTEMPTS if num_tries == None else num_tries
 		obj.__to_synthesize__ = True 
 		obj.__use_cache__ = cache
 
@@ -121,11 +144,11 @@ def synth(num_tries : int = globs.BASE_NUM_ATTEMPTS, cache : bool = globs.CACHE_
 		foundObject = False
 		for pair in SYNTH_LIST:
 			if(not pair.hasObject() and pair.hasSameName(obj.__name__)):
-				pair.addObject(obj)
+				pair.addObject(obj, caller_env)
 				foundObject = True
 		if(not foundObject):
 			objectPair = SpecifiesPair()
-			objectPair.addObject(obj)
+			objectPair.addObject(obj, caller_env)
 			SYNTH_LIST.append(objectPair)
 		return obj
 	return synth_dec
@@ -182,9 +205,7 @@ def synthdepend(*dependents):
 			if isinstance(dependent, str):
 				if not dependent in GROUPS:
 					raise Exception(f"Given a string dependent, but dependent isn't a known group: {dependent}")
-				
-				#print(GROUPS[dependent])
-				
+								
 				for obj in GROUPS[dependent]:
 					object.__synth_dependents__.append(obj)
 
@@ -197,67 +218,83 @@ def synthdepend(*dependents):
 	return synth_def
 
 
-def addNonSynthDepsToEnvironment(object: object, environment: dict[str, Any]):
+def addDepsToEnvironment(object: object, environment: dict[str, Any]):
 	'''
-	Adds the dependencies in the object to environment, except for the dependencies 
-	that are synth objects themselves. 
+	Adds the dependencies in the object to environment.
 	'''
-	for dependent in object.__synth_dependents__:
-		#Only add to environment if dependency is not a synth object
-		#This is because replacing a synth object (that was a dependent) 
-		# will replace with the empty version before synthesis
-		if(not hasattr(dependent, "__to_synthesize__")):
-			environment[dependent.__name__] = dependent
-
-	return environment
-
-
-
-def synth_start(environment: dict[str, Any], config_file_name = "config.json", config_file_path = ""):
-	'''
-	Begins synthesizing object after collecting all objects with their list of specifications in the global SYNTH_LIST.
-	Each object is then validated in the provided environment, updating the environment as we process objects. 
-	'''
-
-
-	#Use pwd + config_file_name as address of config file
-	if (config_file_path == ""):
-		current_directory = os.getcwd()
-		config_file_path = os.path.join(current_directory, config_file_name)
-	
-	#print(f"Current directory: {config_file_path}")
-	globals.load_config(config_file_path)
-
-	#adding all required modules to environment.
 	for (frm, imp, az, module) in globals.IMPORTS:
 		if az != "":
 			environment[az] = module
 		else:
 			environment[imp] = module
 
+	for dependent in object.__synth_dependents__:
+		environment[dependent.__name__] = dependent
+	return True
+
+def updateSynthDeps(object: object):
+	global SYNTHESIZED_ENV
+	cur_deps = object.__synth_dependents__
+	new_deps = []
+	for dep in cur_deps:
+		if not hasattr(dep, "__to_synthesize__"):
+			new_deps.append(dep)
+
+		elif hasattr(dep, "__to_synthesize__") and (dep.__name__ in SYNTHESIZED_ENV):
+			new_deps.append(SYNTHESIZED_ENV[dep.__name__])
+
+		else:
+			format.test_failure(f"{object.__name__}: Abandoning: unsynthesized dependency: {dep.__name__} is not synthesized yet.")
+			return False
+
+	object.__synth_dependents__ = new_deps
+	return True
+
+def setConfig(config_file_name = "autosynth.json"):
+	'''
+	Sets the configuration file, if no config already set
+	'''
+	if not globals.HAS_CONFIG:
+		current_directory = os.getcwd()
+		config_file_path = os.path.join(current_directory, config_file_name)
+		globals.load_config(config_file_path)
+	
+	else:
+		format.warn_msg("Ignoring attempt to setConfig, config has already been set.")
+		
+
+def synth_start(config_file_name="autosynth.json"):
+	'''
+	Begins synthesizing object after collecting all objects with their list of specifications in the global SYNTH_LIST.
+	Each object is then validated in the provided environment, updating the environment as we process objects. 
+	'''
+
+
+	if not globals.HAS_CONFIG:
+		setConfig()
+
 
 	global SYNTH_LIST
-	synth_deps = {}
-
-
-	for specPair in SYNTH_LIST:
-		obj = specPair.getObject()
-		synth_deps[obj.__name__] = []
-		for dependent in obj.__synth_dependents__:
-			if(hasattr(dependent, "__to_synthesize__")):
-				synth_deps[obj.__name__].append(dependent.__name__)
+	global SYNTHESIZED_ENV
 	
-	env = environment
 	for specPair in SYNTH_LIST:
+		env = specPair.__globals_env__
+
 		obj = specPair.getObject()
-		env = addNonSynthDepsToEnvironment(obj, env) #synth deps would have already been processed before, hence added to env
-		ret = validate(obj, env)	
-		if (not ret):
-			print(f"Abandoning remaining synth processes (if any), failed to synthesize {specPair.getObject().__name__}")
+		failed_synth = (updateSynthDeps(obj) == False)
+
+		addDepsToEnvironment(obj, env)
+
+		if (not failed_synth):
+			failed_synth = (validate(obj, env) == False)
+			
+		if (failed_synth):
+			format.test_failure(f"Abandoning remaining synth processes (if any), failed to synthesize {specPair.getObject().__name__}")
 			break
 		else:
-			env = ret
-
+			obj_name = specPair.getObjectName()
+			SYNTHESIZED_ENV[obj_name] = env[obj_name]
+		
 	SYNTH_LIST = []
 
 	return env
