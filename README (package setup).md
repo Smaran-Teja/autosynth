@@ -1,12 +1,11 @@
 # Getting started
-1. Add a `config.json` file with default requirements. File should looks something like this:
+1. Add an `autosynth.json` file with default requirements. File should looks something like this:
 ```
 {
     "OPENAI_API_KEY": ...,    
     "BASE_NUM_ATTEMPTS": 3/...,
     "CACHE_FLAG": false/true,
-    "SHOW_GPT_CONTENT": true/false, 
-    "IMPORTS": ["", ...]
+    "SHOW_GPT_CONTENT": true/false
 }
 ```
 2. run `pip install setuptools`

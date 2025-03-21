@@ -41,34 +41,6 @@ class Query:
             
             str_specs_unittest += "```\n" 
 
-
-        # Stringify imports
-        str_modules = "Assume that your code will be inserted into a file with the following lines of imports at the top of the file. You may use any of these imports if needed." \
-                    + "In your code, YOU SHOULD NOT RE-IMPORT THESE MODULES. You also STRICTLY MUST NOT import/use ANY other modules than the ones we tell you about."\
-                    + "Use the module(s) exactly as they are imported, or else your code WILL FAIL. These are the existing imports at the top of the file: \n\n"
-        
-        str_modules += "```\n"
-
-        for (frm, imp, az, _) in globals.IMPORTS:
-            if (frm != ""):
-                str_modules += f"from {frm} "
-
-            str_modules += f"import {imp} "
-
-            if (az != ""):
-                str_modules += f"as {az}"
-            
-            str_modules += "\n"
-
-            
-
-        str_modules += "```\n\n"
-
-        
-
-
-
-
         specs_query = ""
 
         if str_specs_pbt != "":
@@ -82,8 +54,7 @@ class Query:
                                             +"\IMPORTANT: Please ONLY include code for the function or class required;"
                                             +" Do NOT explain it or include the code for any extra functions and/or classes we said you know about."
                                             +" It is VITAL that you DO NOT include prior code that we already told you about in your response. You should ONLY WRITE THE FUNCTION/CLASS we ask you to. \n\n"
-                                            +"{}\n"
-                                            +"{}\n").format(str_dependents, ''.join(getsourcelines(object)[0]), specs_query, str_modules))}
+                                            +"{}\n").format(str_dependents, ''.join(getsourcelines(object)[0]), specs_query))}
 
         self.conversation.append(user)
 

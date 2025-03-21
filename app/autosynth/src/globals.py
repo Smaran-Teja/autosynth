@@ -14,22 +14,6 @@ SHOW_GPT_CONTENT = None
 MOCK_OPENAI = None
 OPENAI_API_KEY = None
 HAS_CONFIG = False
-
-IMPORTS = [
-  # 4-tuples of form ({from: str}, {import: str}, {as: str}, {lib: library module})
-  # if there is no "from" clause, leave as empty string
-  # if there is no "as" clause, leave as empty string
-
-  ("", "math", "", math),
-  ("", "random", "", random),
-  ("abc", "ABC", "", ABC),
-  ("abc","abstractmethod", "", abstractmethod),
-  ("dataclasses","dataclass", "", dataclass),
-  ("matplotlib", "pyplot", "plt", plt),
-  ("datetime", "datetime", "", datetime),
-  ("datetime", "timedelta", "", timedelta),
-]
-
   
 def load_config(json_path: str):
   '''

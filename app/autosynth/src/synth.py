@@ -1,6 +1,7 @@
 from enum import Enum
 import inspect
 import os
+import types
 from .validate import validate
 from . import globals as globs
 from typing import Any
@@ -192,6 +193,13 @@ def getObject(name):
 			return pair.getObject()
 	return False
 
+
+def find_name_in_env(dep, env):
+	for (name, obj) in env.items():
+
+		if isinstance(obj, type(dep)) and (obj.__name__ == dep.__name__):
+			return name
+
 # accepts an arbitrary number of objects
 def synthdepend(*dependents):
 	def synth_def(object):
@@ -202,15 +210,28 @@ def synthdepend(*dependents):
 			object.__synth_dependents__ = []
 		
 		for dependent in dependents:
+			#Group dependent str
 			if isinstance(dependent, str):
 				if not dependent in GROUPS:
 					raise Exception(f"Given a string dependent, but dependent isn't a known group: {dependent}")
 								
 				for obj in GROUPS[dependent]:
 					object.__synth_dependents__.append(obj)
+			
+			#Module dependent
+			elif isinstance(dependent, types.ModuleType):
+				caller_env = inspect.stack()[1].frame.f_globals # hacky way to get the globals environment of caller
+				object.__synth_dependents__.append([dependent, find_name_in_env(dependent, caller_env)])
+
+			#imported function/class
+			elif hasattr(dependent, "__module__") and (dependent.__module__ != "__main__"):
+				object.__synth_dependents__.append([dependent.__module__, dependent])
 
 
+			#Other (functions or classes)
 			else:
+				print(object.__name__)
+				print(object.__module__) if hasattr(object, "__module__") else print("no module")
 				object.__synth_dependents__.append(dependent)
 		
 		return object
@@ -222,14 +243,20 @@ def addDepsToEnvironment(object: object, environment: dict[str, Any]):
 	'''
 	Adds the dependencies in the object to environment.
 	'''
+
+	'''
 	for (frm, imp, az, module) in globals.IMPORTS:
 		if az != "":
 			environment[az] = module
 		else:
 			environment[imp] = module
+	'''
 
 	for dependent in object.__synth_dependents__:
-		environment[dependent.__name__] = dependent
+		if not (hasattr(dependent, "__name__")):
+			environment[dependent[1]] = dependent[0]
+		else:
+			environment[dependent.__name__] = dependent
 	return True
 
 def updateSynthDeps(object: object):
@@ -283,7 +310,7 @@ def synth_start(config_file_name="autosynth.json"):
 		obj = specPair.getObject()
 		failed_synth = (updateSynthDeps(obj) == False)
 
-		addDepsToEnvironment(obj, env)
+		#addDepsToEnvironment(obj, env)
 
 		if (not failed_synth):
 			failed_synth = (validate(obj, env) == False)

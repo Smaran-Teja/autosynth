@@ -1,8 +1,7 @@
-import inspect
 import unittest
-from app.autosynth.src.synth import group, synth, synth_start, synthdepend, specifies
+from autosynth import group, synth, synth_start, synthdepend, specifies
 from enum import Enum
-import dill
+from datetime import datetime, timedelta
 
 @group("fin-a")
 class ExpenseCategory(Enum):
@@ -13,7 +12,7 @@ class ExpenseCategory(Enum):
 
 @synth(num_tries=3, cache=False) 
 @group("fin-a")
-@synthdepend(ExpenseCategory)
+@synthdepend("fin-a", datetime, timedelta)
 class ExpenseTracker:
     '''
     Expenses tracker that keeps track of user spending and earnings. Allows user to make purchases and report gains.
@@ -136,8 +135,8 @@ class ExpenseTracker:
 
 
 @synth(num_tries=3, cache=False)
-@synthdepend(ExpenseTracker)
 @group("fin-a")
+@synthdepend("fin-a", datetime, timedelta)
 def display_money(tracker):
     '''
     Given an ExpenseTracker object, display the account balance at the end of each day.
