@@ -177,8 +177,6 @@ class TestExpenseTracker(unittest.TestCase):
         self.assertEqual(self.tracker.total_gains(), 30)
 
 
-synth_start()
-
 if (__name__ == "__main__"):
     tracker = ExpenseTracker(0)
     tracker.report_earning("2024-01-01", 100)
