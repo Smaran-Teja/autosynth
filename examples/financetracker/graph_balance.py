@@ -1,5 +1,4 @@
 from autosynth import synth, synth_start, synthdepend, specifies, group, setConfig
-setConfig("autosynth.json")
 from finance import ExpenseCategory, ExpenseTracker, display_money
 import matplotlib.pyplot as plt
 from datetime import datetime
@@ -19,6 +18,8 @@ def graph_balance(tracker: ExpenseTracker, start_date: str, end_date: str):
 
 
 synth_start()
+
+
 if __name__ == "__main__":
     tracker = ExpenseTracker(0)
     tracker.report_earning("2024-01-01", 100)

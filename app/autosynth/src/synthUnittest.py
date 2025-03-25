@@ -50,7 +50,6 @@ def synthUnittest(object:object, synth_object:object) -> bool:
 
 
             unittest.TextTestRunner(stream=runnerResults).run(suite)
-            #TODO: Printing tests that run successfully/that fail to show progress
 
 
     except Exception as e:

@@ -277,7 +277,7 @@ def updateSynthDeps(object: object):
 	object.__synth_dependents__ = new_deps
 	return True
 
-def setConfig(config_file_name = "autosynth.json"):
+def setConfig(config_file_name):
 	'''
 	Sets the configuration file, if no config already set
 	'''
@@ -298,7 +298,7 @@ def synth_start(config_file_name="autosynth.json"):
 
 
 	if not globals.HAS_CONFIG:
-		setConfig()
+		setConfig(config_file_name)
 
 
 	global SYNTH_LIST
