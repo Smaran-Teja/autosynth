@@ -9,12 +9,6 @@ from . import globals
 from . import format_utils as format
 
 
-class ExpenseCategory(Enum):
-    BUSINESS = 1
-    PERSONAL = 2
-    MISC = 3
-
-
 class SpecifiesPair:
 	'''
 	Represents a set of an object, its respective name found in specifications, and its specifications
@@ -299,7 +293,6 @@ def synth_start(config_file_name="autosynth.json"):
 
 	if not globals.HAS_CONFIG:
 		setConfig(config_file_name)
-
 
 	global SYNTH_LIST
 	global SYNTHESIZED_ENV

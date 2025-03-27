@@ -12,6 +12,8 @@ from . import execute
 from . import format_utils as format
 from . import globals
 import inspect
+import ast 
+
 
 class NotSynthesized(Exception):
     '''
@@ -111,6 +113,7 @@ def total_attempts(object: object) -> int:
     if (num_extra_tries > 5):
         num_extra_tries = 5 # capping to a max of 5 additional tries
 
+    object.__num_tries__ = globals.BASE_NUM_ATTEMPTS if globals.BASE_NUM_ATTEMPTS != None else 3
     total_tries = object.__num_tries__ + num_extra_tries
 
     return total_tries # always same as initial __num_tries for now, maybe something fancier later.
@@ -126,6 +129,18 @@ def synth_start_message(attempt: int, num_attempts: int,  name: str):
         format.title_msg(f"\n\n\n[synth: Doctests + PBT] {name} (attempt {attempt+1}/{num_attempts})")
     else:
         format.title_msg(f"\n\n\n[synth: Doctests + PBT] {name}")
+
+
+class RemoveImports(ast.NodeTransformer):
+    def visit_Import(self, node):
+        return None
+    def visit_ImportFrom(self, node):
+        return None
+    
+def sanitize(obj: str):
+    remover = RemoveImports()
+    new_code = remover.visit(ast.parse(obj))
+    return ast.unparse(new_code)
 
 
 def validate(object: object, environment: dict[str, Any]): 
@@ -148,6 +163,7 @@ def validate(object: object, environment: dict[str, Any]):
         synth_start_message(attempt, num_attempts, object.__name__)
 
         code = queryllm(object) # string of LLM response, executable code
+        code = sanitize(code)
         
         try:
             synth_object = code_to_obj(object, code, environment) # newly synthesized object, what we want to return 
