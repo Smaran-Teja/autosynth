@@ -1,4 +1,4 @@
-from autosynth import synth, synth_start, synthdepend, specifies, group, setConfig
+from autosynth import synth, synth_start, synthdepend, specifies, group
 from finance import ExpenseCategory, ExpenseTracker, display_money
 import matplotlib.pyplot as plt
 from datetime import datetime

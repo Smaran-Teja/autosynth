@@ -4,6 +4,5 @@ from .src.synth import (
     synth,
     synthdepend,
     specifies, 
-    group,
-    setConfig
+    group
 )
