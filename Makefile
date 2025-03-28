@@ -4,13 +4,13 @@ run:
 finance:
 	python3 -c "import sys; import subprocess; sys.exit(subprocess.run(['python3', 'examples/financetracker/graph_balance.py']).returncode)"
 
-
 clean:
 	rm -f "cache.pys"
 	rm -rf ".venv"
-	find . -type d -name "__pycache__" -exec rm -rf {} \;
+	find . -type d -name "__pycache__" -delete
 
 package: 
+	make clean
 	rm -rf "build"
 	rm -rf "dist"
 	rm -rf "app/autosynth.egg-info"
