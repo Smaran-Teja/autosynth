@@ -1,133 +1,172 @@
-from synth.lib.synth import synth, synth_start
-from synth.lib.synthdepend import synthdepend
+from autosynth import group, synth, synth_start, synthdepend, specifies
 
 
 @synth()
-# === Book class ===
+
 class Book:
     def __init__(self, title, price):
-        self.title = title
-        self.price = price
+        """
+        Purpose: Initializes a Book with a title and a price.
+
+        >>> book = Book("Harry Potter", 20)
+        >>> book.title
+        'Harry Potter'
+        >>> book.price
+        20
+        """
+        pass
 
     def __repr__(self):
-        return f"{self.title} (${self.price})"
+        """
+        Purpose: Returns a string representation of the book.
+
+        >>> book = Book("Harry Potter", 20)
+        >>> repr(book)
+        'Harry Potter ($20)'
+        """
+        pass
 
     def __eq__(self, other):
-        return isinstance(other, Book) and self.title == other.title and self.price == other.price
+        """
+        Purpose: Checks equality between two Book objects.
+
+        >>> book1 = Book("Harry Potter", 20)
+        >>> book2 = Book("Harry Potter", 20)
+        >>> book1 == book2
+        True
+        >>> book3 = Book("Alchemist", 10)
+        >>> book1 == book3
+        False
+        """
+        pass
 
 
 # === Comparators ===
 def by_title(b1, b2):
-    return (b1.title > b2.title) - (b1.title < b2.title)
+    """
+    Purpose: Compares two books by their titles lexicographically.
+
+    >>> by_title(Book("A", 10), Book("B", 10))
+    -1
+    >>> by_title(Book("B", 10), Book("A", 10))
+    1
+    >>> by_title(Book("A", 10), Book("A", 10))
+    0
+    """
+    pass
 
 def by_price(b1, b2):
-    return (b1.price > b2.price) - (b1.price < b2.price)
+    """
+    Purpose: Compares two books by their price numerically.
+
+    >>> by_price(Book("A", 5), Book("B", 10))
+    -1
+    >>> by_price(Book("B", 20), Book("A", 10))
+    1
+    >>> by_price(Book("C", 15), Book("C", 15))
+    0
+    """
+    pass
 
 
 # === Abstract BST ===
 class ABST:
     def __init__(self, order):
-        self.order = order
+        """
+        Purpose: Initializes the BST with a comparator function.
+        """
+        pass
 
     def insert(self, item):
-        raise NotImplementedError
+        """Insert an item into the tree."""
+        pass
 
     def present(self, item):
-        raise NotImplementedError
+        """Check if an item is present in the tree."""
+        pass
 
     def print_in_order(self):
-        raise NotImplementedError
+        """Print all elements in the tree in sorted order."""
+        pass
 
 
 # === Leaf ===
 class Leaf(ABST):
     def insert(self, item):
-        return Node(self.order, item, Leaf(self.order), Leaf(self.order))
+        """
+        Purpose: Insert into a leaf creates a new Node.
+
+        >>> leaf = Leaf(by_title)
+        >>> new_tree = leaf.insert(Book("A", 10))
+        >>> isinstance(new_tree, Node)
+        True
+        """
+        pass
 
     def present(self, item):
-        return False
+        """
+        Purpose: Nothing is ever present in a Leaf.
+
+        >>> Leaf(by_title).present(Book("A", 10))
+        False
+        """
+        pass
 
     def print_in_order(self):
+        """
+        Purpose: Leaf prints nothing.
+
+        >>> Leaf(by_title).print_in_order()  # No output expected
+        """
         pass
 
 
 # === Node ===
 class Node(ABST):
     def __init__(self, order, data, left, right):
-        super().__init__(order)
-        self.data = data
-        self.left = left
-        self.right = right
+        """
+        Purpose: Initialize a Node with data and left/right subtrees.
+
+        >>> node = Node(by_title, Book("B", 10), Leaf(by_title), Leaf(by_title))
+        >>> node.data.title
+        'B'
+        """
+        pass
 
     def insert(self, item):
-        if self.order(item, self.data) < 0:
-            return Node(self.order, self.data, self.left.insert(item), self.right)
-        else:
-            return Node(self.order, self.data, self.left, self.right.insert(item))
+        """
+        Purpose: Insert an item into the correct position based on comparator.
+
+        >>> tree = Leaf(by_price).insert(Book("A", 5)).insert(Book("B", 10))
+        >>> tree.present(Book("A", 5))
+        True
+        >>> tree.present(Book("B", 10))
+        True
+        """
+        pass
 
     def present(self, item):
-        cmp = self.order(item, self.data)
-        if cmp == 0:
-            return True
-        elif cmp < 0:
-            return self.left.present(item)
-        else:
-            return self.right.present(item)
+        """
+        Purpose: Check if an item exists in the BST.
+
+        >>> tree = Leaf(by_title).insert(Book("A", 5)).insert(Book("B", 10))
+        >>> tree.present(Book("A", 5))
+        True
+        >>> tree.present(Book("C", 15))
+        False
+        """
+        pass
 
     def print_in_order(self):
-        self.left.print_in_order()
-        print(self.data)
-        self.right.print_in_order()
+        """
+        Purpose: Print all elements of the BST in order.
+
+        >>> tree = Leaf(by_title).insert(Book("B", 5)).insert(Book("A", 4))
+        >>> tree.print_in_order()  # Should print A first, then B
+        A ($4)
+        B ($5)
+        """
+        pass
 
 
-# === Examples ===
-class Examples:
-    def __init__(self):
-        self.b1 = Book("Harry Potter", 20)
-        self.b2 = Book("Alchemist", 10)
-        self.b3 = Book("Percy Jackson", 25)
-        self.b4 = Book("The Hobbit", 15)
-        self.b5 = Book("1984", 12)
-        self.b6 = Book("NotThere", 0)
-
-    def test_insert_by_title(self):
-        tree = Leaf(by_title)
-        tree = tree.insert(self.b1)
-        tree = tree.insert(self.b2)
-        tree = tree.insert(self.b3)
-        assert tree.present(self.b1)
-        assert tree.present(self.b2)
-        assert tree.present(self.b3)
-        assert not tree.present(self.b4)
-
-    def test_insert_by_price(self):
-        tree = Leaf(by_price)
-        tree = tree.insert(self.b4)
-        tree = tree.insert(self.b5)
-        assert tree.present(self.b4)
-        assert tree.present(self.b5)
-        assert not tree.present(self.b6)
-
-    def test_present_edge_cases(self):
-        tree = Leaf(by_title)
-        assert not tree.present(self.b1)
-
-    def test_insert_and_structure(self):
-        tree = Leaf(by_price)
-        tree = tree.insert(self.b1)
-        tree = tree.insert(self.b2)
-        tree = tree.insert(self.b3)
-        tree = tree.insert(self.b4)
-        tree = tree.insert(self.b5)
-        assert tree.present(self.b1)
-        assert tree.present(self.b2)
-        assert tree.present(self.b5)
-
-# Run tests manually
-if __name__ == "__main__":
-    ex = Examples()
-    ex.test_insert_by_title()
-    ex.test_insert_by_price()
-    ex.test_present_edge_cases()
-    ex.test_insert_and_structure()
-    print("All tests passed.")
+synth_start(globals())
