@@ -8,7 +8,7 @@
     "SHOW_GPT_CONTENT": true/false
 }
 ```
-2. run `pip install setuptools`
+2. run `pip install setuptools` (if not done before)
 
 3. run `python3 setup.py bdist_wheel sdist` 
 

@@ -9,12 +9,6 @@ from . import globals
 from . import format_utils as format
 
 
-class ExpenseCategory(Enum):
-    BUSINESS = 1
-    PERSONAL = 2
-    MISC = 3
-
-
 class SpecifiesPair:
 	'''
 	Represents a set of an object, its respective name found in specifications, and its specifications
@@ -133,8 +127,7 @@ def synth(num_tries : int = None, cache : bool = globs.CACHE_FLAG):
 
 		caller_env = inspect.stack()[1].frame.f_globals # hacky way to get the globals environment of caller
 
-		
-		obj.__num_tries__ = globs.BASE_NUM_ATTEMPTS if num_tries == None else num_tries
+		obj.__num_tries__ = num_tries
 		obj.__to_synthesize__ = True 
 		obj.__use_cache__ = cache
 
@@ -277,7 +270,7 @@ def updateSynthDeps(object: object):
 	object.__synth_dependents__ = new_deps
 	return True
 
-def setConfig(config_file_name = "autosynth.json"):
+def setConfig(config_file_name):
 	'''
 	Sets the configuration file, if no config already set
 	'''
@@ -287,7 +280,7 @@ def setConfig(config_file_name = "autosynth.json"):
 		globals.load_config(config_file_path)
 	
 	else:
-		format.warn_msg("Ignoring attempt to setConfig, config has already been set.")
+		format.warn_msg("Ignoring attempt to set json configration file, config has already been set.")
 		
 
 def synth_start(config_file_name="autosynth.json"):
@@ -298,8 +291,7 @@ def synth_start(config_file_name="autosynth.json"):
 
 
 	if not globals.HAS_CONFIG:
-		setConfig()
-
+		setConfig(config_file_name)
 
 	global SYNTH_LIST
 	global SYNTHESIZED_ENV

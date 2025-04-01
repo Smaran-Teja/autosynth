@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from synth.lib.synth import synth, synth_start, specifies, synthdepend
+from autosynth import group, synth, synth_start, synthdepend, specifies
 from hypothesis import given, strategies as st
 
 @dataclass
@@ -31,4 +31,4 @@ def test_get_in_cents(money):
     assert  expected == out, f"Output: {out} \n Expected value: {expected}"
 
 
-synth_start(globals())
+synth_start()
