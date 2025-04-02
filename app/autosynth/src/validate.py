@@ -6,14 +6,10 @@ from .synthDoctest import synthDoctest
 from .synthPBT import synthPBT
 import traceback
 from . import cache
-from . import query as query
-from . import response
-from . import execute
 from . import format_utils as format
 from . import globals
-import inspect
-import ast 
-
+from .process import code_to_obj, process_cached, process_valid_synth, queryllm, sanitize
+import ast  
 
 class NotSynthesized(Exception):
     '''
@@ -23,82 +19,10 @@ class NotSynthesized(Exception):
         self.name_of_obj = name_of_obj
         super().__init__("NotSynthesized: No implementation of " + self.name_of_obj + " was sucessfully synthesized.")
 
-def code_to_obj(object: object, code: str, environment: dict[str, Any]) -> object:
-    '''
-    Copies object attributes from original object to the output object.
-    '''
-    synth_obj = execute.str_to_object(code, object.__name__, environment)
-
-    # Doc string, name
-    synth_obj.__doc__ = object.__doc__
-    synth_obj.__name__ = object.__name__
-
-    # Doc strings of inner-methods (if synthesizing a class)
-    if (inspect.isclass(object)):
-        for method_name in dir(object):
-            f_method = getattr(object, method_name)
-            if callable(f_method) and (not method_name.startswith("__") or method_name == "__init__"):
-                synth_method = getattr(synth_obj, method_name)
-                synth_method.__doc__ = f_method.__doc__
-                
-    # Source code
-    synth_obj.__synth_source__ = code
-
-    return synth_obj
-
-
-def process_valid_synth(object: object, synth_obj: object,  code: str):
-    '''
-    Function is called when a proper, valid object is found
-    '''
-    format.pending_msg("\n\nSuccessfully validated object, done synthesizing")
-    if object.__use_cache__:
-        cache.store(cache.key(object), code)
-        format.pending_msg("Cache preferences: caching valid response", end = "\n")
-    else:
-        format.pending_msg("Cache preferences: not caching response", end = "\n")
-
-
-
-def queryllm(object: object) -> str:
-    '''
-    Retrieves executable source code from model (even if already cached)
-    '''
-    if not hasattr(object, "__query__"):
-        object.__query__ = query.Query()
-        object.__query__.initial(object)
-    resp = object.__query__.run()
-
-    format.gpt_retrieve(resp, globals.SHOW_GPT_CONTENT)
-
-    code = response.extract(resp)
-    format.gpt_code(code, globals.SHOW_GPT_CONTENT)
-
-    return code
-
-def process_cached(object, environment) -> object: 
-    '''
-    To retrieve previously synthesized cached response.
-    '''
-    code = cache.lookup(cache.key(object))
-    synth_object = code_to_obj(object, code, environment)
-
-
-    format.title_msg("[synth: Cache] " + object.__name__, end="\n")
-    format.gpt_code(code, globals.SHOW_GPT_CONTENT)
-
-    format.pending_msg("✓ (found cached response, not validating)")
-    
-    # no need to test, etc: it was done before caching
-    return synth_object
-
 
 def total_attempts(object: object) -> int:
     '''
-    Increasing number of retries to 1 more than __num_tries__ for every class method, 
-    to a max of 5 extra tries.
-
-    Ignores first class method (a single method class is retried as many times as a single object)
+    Originally existed for a more sophistacates logic for number of attempts, just returns object.__num_tries__ now
     '''
     num_extra_tries = 0 
 
@@ -130,19 +54,6 @@ def synth_start_message(attempt: int, num_attempts: int,  name: str):
     else:
         format.title_msg(f"\n\n\n[synth: Doctests + PBT] {name}")
 
-
-class RemoveImports(ast.NodeTransformer):
-    def visit_Import(self, node):
-        return None
-    def visit_ImportFrom(self, node):
-        return None
-    
-def sanitize(obj: str):
-    remover = RemoveImports()
-    new_code = remover.visit(ast.parse(obj))
-    return ast.unparse(new_code)
-
-
 def validate(object: object, environment: dict[str, Any]): 
     '''
     Returns the new environment after (attempting to) synthesize object.
@@ -158,12 +69,11 @@ def validate(object: object, environment: dict[str, Any]):
 
     num_attempts = total_attempts(object)
 
-    #Master for loop for testing both doctests and property tests
+    #Master for loop for testing all specifications
     for attempt in range(num_attempts):
         synth_start_message(attempt, num_attempts, object.__name__)
 
         code = queryllm(object) # string of LLM response, executable code
-        code = sanitize(code)
         
         try:
             synth_object = code_to_obj(object, code, environment) # newly synthesized object, what we want to return 

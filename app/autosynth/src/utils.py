@@ -11,6 +11,11 @@ def dependent_source(dep):
     else:
         return inspect.getsource(dep)
 
+def remove_decorators(code: str):
+    lines = code.splitlines(keepends=True)
+    lines = [line for line in lines if not line.startswith(("@synth", "@group", "@specifies"))]
+    return ''.join(lines)
+
 def stringify_dependents(dependents):
     str_dependents = "You know about the following existing code:\n"
 
@@ -52,7 +57,7 @@ def stringify_dependents(dependents):
     
 
     str_dependents += "Use these to complete the following:\n"
-    return str_dependents
+    return remove_decorators(str_dependents)
 
 # determines if the object belongs to a class or not, and if its part of a class then it returns the class information, otherwise it returns an empty string
 def class_func_str(f):
