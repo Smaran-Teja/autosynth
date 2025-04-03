@@ -38,6 +38,10 @@ def total_attempts(object: object) -> int:
         num_extra_tries = 5 # capping to a max of 5 additional tries
 
     object.__num_tries__ = globals.BASE_NUM_ATTEMPTS if globals.BASE_NUM_ATTEMPTS != None else 3
+    
+    if object.__num_tries__ == None:
+        object.__num_tries__ = globals.BASE_NUM_ATTEMPTS
+        
     total_tries = object.__num_tries__ + num_extra_tries
 
     return total_tries # always same as initial __num_tries for now, maybe something fancier later.
