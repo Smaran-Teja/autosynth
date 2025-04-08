@@ -21,7 +21,5 @@ newPackage:
 	pip install .
 
 fullFinance:
-	python3 setup.py bdist_wheel sdist
-	pip install .
-	python3 -m venv .venv
+	make package
 	python3 -c "import sys; import subprocess; sys.exit(subprocess.run(['python3', 'examples/financetracker/graph_balance.py']).returncode)"
