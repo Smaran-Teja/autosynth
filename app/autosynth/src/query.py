@@ -53,10 +53,9 @@ class Query:
         object_code = ''.join(getsourcelines(object)[0])
         object_code = utils.remove_decorators(object_code)
 
-        user = {"role": "user", "content": (("{} ```python\n{}:\n  ```"
-                                            +"\IMPORTANT: Please ONLY include code for the function or class required;"
+        user = {"role": "user", "content": (("{}\nPlease return a complete version of this code, where all `pass` have been filled in:\n```python\n{}:\n  ```"
+                                            +"\IMPORTANT: Please ONLY include a complete version of the code for the function or class required; do not include dependencies;"
                                             +" Do NOT explain it or include the code for any extra functions and/or classes we said you know about."
-                                            +" It is VITAL that you DO NOT include prior code that we already told you about in your response. You should ONLY WRITE THE FUNCTION/CLASS we ask you to. \n\n"
                                             +"{}\n").format(str_dependents, object_code, specs_query))}
 
         self.conversation.append(user)
