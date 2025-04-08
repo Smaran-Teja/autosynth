@@ -36,9 +36,7 @@ def total_attempts(object: object) -> int:
 
     if (num_extra_tries > 5):
         num_extra_tries = 5 # capping to a max of 5 additional tries
-
-    object.__num_tries__ = globals.BASE_NUM_ATTEMPTS if globals.BASE_NUM_ATTEMPTS != None else 3
-    
+        
     if object.__num_tries__ == None:
         object.__num_tries__ = globals.BASE_NUM_ATTEMPTS
         
