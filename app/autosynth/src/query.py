@@ -4,7 +4,6 @@ from . import format_utils as format
 from . import globals
 from inspect import getsourcelines
 import re 
-
 class Query:
     def __init__(self):
         self.conversation = [{"role": "system", "content": "You are an assistant who completes Python functions or classes given names, docstrings, and assertions that must pass. You must pay attention to any doctests given in the docstring, and also to any property-based tests/unittest classes given separately."}]
@@ -25,21 +24,22 @@ class Query:
         if hasattr(object, "__pbt_specs__"):
             str_specs_pbt += "\n```python\n"
             for spec in object.__pbt_specs__: # spec: function
-                code, line_no = getsourcelines(spec) 
+                code = getsourcelines(spec)[0]
                 str_specs_pbt += ''.join(code) + "\n"
             
             str_specs_pbt += "```\n"
+            str_specs_pbt = utils.remove_decorators(str_specs_pbt)
         
 
         str_specs_unittest = ""
-
         if hasattr(object, "__unittest_specs__"):
             str_specs_unittest += "\n```python\n"
             for spec in object.__unittest_specs__: # spec: function
-                code, line_no = getsourcelines(spec) 
+                code = getsourcelines(spec)[0]
                 str_specs_unittest += ''.join(code) + "\n"
             
             str_specs_unittest += "```\n" 
+            str_specs_unittest = utils.remove_decorators(str_specs_unittest)
 
         specs_query = ""
 
@@ -50,11 +50,14 @@ class Query:
         if str_specs_unittest != "":
             specs_query +="\n \n You are given these unittest specifications: \n " + str_specs_unittest
         
+        object_code = ''.join(getsourcelines(object)[0])
+        object_code = utils.remove_decorators(object_code)
+
         user = {"role": "user", "content": (("{} ```python\n{}:\n  ```"
                                             +"\IMPORTANT: Please ONLY include code for the function or class required;"
                                             +" Do NOT explain it or include the code for any extra functions and/or classes we said you know about."
                                             +" It is VITAL that you DO NOT include prior code that we already told you about in your response. You should ONLY WRITE THE FUNCTION/CLASS we ask you to. \n\n"
-                                            +"{}\n").format(str_dependents, ''.join(getsourcelines(object)[0]), specs_query))}
+                                            +"{}\n").format(str_dependents, object_code, specs_query))}
 
         self.conversation.append(user)
 

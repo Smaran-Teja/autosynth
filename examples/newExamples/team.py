@@ -1,5 +1,5 @@
 from typing import List
-from synth.lib.synth import synth, synth_start, specifies, synthdepend
+from autosynth import group, synth, synth_start, synthdepend, specifies
 
 @synth()
 @synthdepend(Player)
