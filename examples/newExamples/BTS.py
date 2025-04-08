@@ -169,4 +169,4 @@ class Node(ABST):
         pass
 
 
-synth_start(globals())
+synth_start()
