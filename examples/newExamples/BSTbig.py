@@ -155,38 +155,80 @@ class ABST:
 class Leaf(ABST):
     def insert(self, item: Book):
         """
-        Purpose: Insert into an empty tree creates a new Node.
+        Inserts a Book into an empty (leaf) node.
 
-        >>> isinstance(Leaf(by_title).insert(Book("A", "B", 1)), Node)
+        >>> t = leaf_insert(by_title, Book("A", "Author", 10))
+        >>> isinstance(t, Node)
+        True
+        >>> t.data == Book("A", "Author", 10)
         True
         """
-        return Node(self.order, item, Leaf(self.order), Leaf(self.order))
+        return Node(order, item, Leaf(order), Leaf(order))
 
     def present(self, item: Book) -> bool:
         """
-        Purpose: Nothing is present in a Leaf.
+        Always returns False since a Leaf is an empty tree.
 
-        >>> Leaf(by_title).present(Book("A", "B", 1))
+        >>> leaf_present(Book("X", "Author", 10))
         False
         """
         return False
 
     def get_leftmost(self) -> Book:
+        """
+        Raises an exception since a leaf has no leftmost item.
+
+        >>> leaf_get_leftmost()
+        Traceback (most recent call last):
+            ...
+        Exception: No leftmost item of an empty tree
+        """
         raise Exception("No leftmost item of an empty tree")
 
     def get_right(self) -> 'ABST':
+        """
+        Raises an exception since a leaf has no right subtree.
+
+        >>> leaf_get_right()
+        Traceback (most recent call last):
+            ...
+        Exception: No right of an empty tree
+        """
         raise Exception("No right of an empty tree")
 
     def same_tree(self, other: 'ABST') -> bool:
+        """
+        A leaf is only structurally identical to another leaf.
+
+        >>> leaf_same_tree(Leaf(by_title))
+        True
+        >>> leaf_same_tree(Node(by_title, Book("A", "B", 1), Leaf(by_title), Leaf(by_title)))
+        False
+        """
         return other.is_leaf()
 
     def same_data(self, other: 'ABST') -> bool:
+        """
+        A leaf has no data, so it always returns True for same_data.
+        """
         return True
 
     def is_leaf(self) -> bool:
+        """
+        A Leaf is always a leaf.
+
+        >>> leaf_is_leaf()
+        True
+        """
         return True
 
     def build_list(self) -> IList:
+        """
+        A leaf builds an empty list.
+
+        >>> isinstance(leaf_build_list(), MtList)
+        True
+        """
         return MtList()
 
 
@@ -208,32 +250,31 @@ class Node(ABST):
 
     def insert(self, item: Book):
         """
-        Purpose: Insert a book into the tree, maintaining order.
+        Inserts a Book into a non-empty (node) BST.
 
-        >>> tree = Leaf(by_price).insert(Book("A", "Author", 5)).insert(Book("B", "Author", 10))
-        >>> tree.present(Book("A", "Author", 5))
+        >>> left = Leaf(by_title)
+        >>> right = Leaf(by_title)
+        >>> root = Node(by_title, Book("M", "Author", 10), left, right)
+        >>> new_tree = node_insert(by_title, root, Book("A", "Author", 5))
+        >>> new_tree.left.present(Book("A", "Author", 5))
         True
-        >>> tree.present(Book("B", "Author", 10))
-        True
-        >>> tree.present(Book("C", "Author", 15))
-        False
         """
-        if self.order(item, self.data) < 0:
-            return Node(self.order, self.data, self.left.insert(item), self.right)
+        if order(item, self.data) < 0:
+            return Node(order, self.data, self.left.insert(item), self.right)
         else:
-            return Node(self.order, self.data, self.left, self.right.insert(item))
+            return Node(order, self.data, self.left, self.right.insert(item))
 
     def present(self, item: Book) -> bool:
         """
-        Purpose: Check if a book is in the tree.
+        Checks if a Book is present in a non-empty (node) BST.
 
-        >>> tree = Leaf(by_title).insert(Book("A", "X", 5)).insert(Book("B", "Y", 10))
-        >>> tree.present(Book("A", "X", 5))
+        >>> n = Node(by_title, Book("B", "A", 5), Leaf(by_title), Leaf(by_title))
+        >>> node_present(by_title, n, Book("B", "A", 5))
         True
-        >>> tree.present(Book("C", "Z", 15))
+        >>> node_present(by_title, n, Book("Z", "A", 5))
         False
         """
-        cmp = self.order(item, self.data)
+        cmp = order(item, self.data)
         if cmp == 0:
             return True
         elif cmp < 0:
@@ -243,11 +284,12 @@ class Node(ABST):
 
     def get_leftmost(self) -> Book:
         """
-        Purpose: Get the leftmost (smallest) book in the tree.
+        Gets the leftmost Book in the tree.
 
-        >>> tree = Leaf(by_price).insert(Book("C", "Author", 15)).insert(Book("A", "Author", 5))
-        >>> tree.get_leftmost()
-        Book('A', 'Author', 5)
+        >>> left = Node(by_price, Book("A", "X", 5), Leaf(by_price), Leaf(by_price))
+        >>> root = Node(by_price, Book("B", "Y", 10), left, Leaf(by_price))
+        >>> node_get_leftmost(root)
+        Book('A', 'X', 5)
         """
         if self.left.is_leaf():
             return self.data
@@ -255,10 +297,12 @@ class Node(ABST):
 
     def get_right(self) -> ABST:
         """
-        Purpose: Return the tree without the leftmost item.
+        Returns the BST with the leftmost node removed.
 
-        >>> tree = Leaf(by_price).insert(Book("A", "A", 5)).insert(Book("B", "B", 10))
-        >>> isinstance(tree.get_right(), Node)
+        >>> left = Node(by_title, Book("A", "Author", 5), Leaf(by_title), Leaf(by_title))
+        >>> root = Node(by_title, Book("B", "Author", 10), left, Leaf(by_title))
+        >>> right_subtree = node_get_right(root)
+        >>> right_subtree.left.is_leaf()
         True
         """
         if self.left.is_leaf():
@@ -267,16 +311,16 @@ class Node(ABST):
 
     def same_tree(self, other: 'ABST') -> bool:
         """
-        Purpose: Check if two trees have the same structure and data.
+        Checks if two nodes are structurally identical and have the same data.
 
-        >>> t1 = Leaf(by_title).insert(Book("A", "X", 5))
-        >>> t2 = Leaf(by_title).insert(Book("A", "X", 5))
-        >>> t1.same_tree(t2)
+        >>> n1 = make_node(by_title, Book("A", "B", 1), make_leaf(by_title), make_leaf(by_title))
+        >>> n2 = make_node(by_title, Book("A", "B", 1), make_leaf(by_title), make_leaf(by_title))
+        >>> node_same_tree(by_title, n1, n2)
         True
         """
         if not isinstance(other, Node):
             return False
-        return (self.order(self.data, other.data) == 0 and
+        return (self.data == other.data and
                 self.left.same_tree(other.left) and
                 self.right.same_tree(other.right))
 
@@ -295,19 +339,19 @@ class Node(ABST):
 
     def is_leaf(self) -> bool:
         """
-        Purpose: Indicates that this is not a leaf.
+        A Node is never a leaf.
 
-        >>> Node(by_title, Book("A", "A", 1), Leaf(by_title), Leaf(by_title)).is_leaf()
+        >>> node_is_leaf()
         False
         """
         return False
 
     def build_list(self) -> IList:
         """
-        Purpose: Build an in-order list from this tree.
+        Builds an in-order list of all books in the BST.
 
-        >>> tree = Leaf(by_title).insert(Book("B", "X", 10)).insert(Book("A", "Y", 5))
-        >>> lst = tree.build_list()
+        >>> n = node_insert(by_price, node_insert(by_price, make_leaf(by_price), Book("A", "B", 5)), Book("C", "D", 10))
+        >>> lst = node_build_list(n)
         >>> isinstance(lst, ConsList)
         True
         """
