@@ -1,183 +1,146 @@
+import unittest
 from typing import List
-from autosynth import group, synth, synth_start, synthdepend, specifies
+from autosynth import synth, synth_start, synthdepend, specifies
+
+# Player and Team refer to each other. autosynth synthesizes objects in order and an object can only depend on
+# objects defined before it, so Player comes first and only relies on the one Team method named in its
+# purpose statement; Team depends on Player. Tests that need both classes are a unittest spec on Team, which
+# runs once both have been synthesized.
+
+
+@synth()
+class Player:
+    """
+    A player, who may belong to a team (any object with a get_teammates(player) method).
+
+    >>> Player().get_team() is None
+    True
+    >>> Player().get_teammates()
+    []
+    """
+
+    def __init__(self, team: 'Team' = None):
+        """
+        Purpose: Initialize a Player, optionally with a team (stored in the attribute `team`).
+        """
+
+    def get_team(self) -> 'Team':
+        """
+        Purpose: Returns the team of this player, or None.
+        """
+
+    def get_teammates(self) -> List['Player']:
+        """
+        Purpose: Returns the teammates of this player, which is team.get_teammates(self) for its team.
+        If the player is not part of any team, returns an empty list.
+        """
+
 
 @synth()
 @synthdepend(Player)
 class Team:
     """
-    >>> team = Team(captain, [player1, player2])
-    >>> team.get_captain() == captain
+    A team: a captain and a list of players (the captain may or may not also be in that list).
+    Players are compared by identity.
+
+    >>> captain, p1, p2 = Player(), Player(), Player()
+    >>> team = Team(captain, [p1, p2])
+    >>> team.get_captain() is captain
     True
-    
-    >>> team = Team(captain, [player1, player2])
-    >>> team.has_player(player1)
-    True
-    >>> team.has_player(Player())
-    False
-    
-    >>> team = Team(captain, [player1, player2])
+    >>> team.has_player(p1), team.has_player(Player())
+    (True, False)
     >>> team.count_players()
     2
-    
-    >>> team = Team(captain, [player1, player2])
-    >>> team.get_players() == [player1, player2]
+    >>> team.get_players() == [p1, p2]
     True
-    
-    >>> team = Team(captain, [player1, player2])
-    >>> team.get_teammates(player1) == [captain, player2]
+    >>> team.get_teammates(p1) == [captain, p2]
     True
     """
 
-
-
-    def __init__(self, captain: 'Player', players: List['Player']):
+    def __init__(self, captain: Player, players: List[Player]):
         """
         Purpose: Initialize a Team with a captain and a list of players.
         """
 
-    def get_captain(self) -> 'Player':
+    def get_captain(self) -> Player:
         """
         Purpose: Returns the captain of the team.
-        
         """
-        
 
-    def has_player(self, player: 'Player') -> bool:
+    def has_player(self, player: Player) -> bool:
         """
-        Purpose: Checks if the given player is part of the team.
-        
+        Purpose: Checks if the given player is the captain or in the list of players.
         """
-        
 
     def count_players(self) -> int:
         """
-        Purpose: Returns the total count of players on the team.
-        
+        Purpose: Returns the number of players in the list of players.
         """
-        
 
-    def get_players(self) -> List['Player']:
+    def get_players(self) -> List[Player]:
         """
-        Purpose: Returns a list of all players on the team.
-        
+        Purpose: Returns the list of players.
         """
-        
 
-    def get_teammates(self, player: 'Player') -> List['Player']:
+    def get_teammates(self, player: Player) -> List[Player]:
         """
-        Purpose: Returns all team members except the specified player.
-        If the specified player is the captain, returns all players.
-        
+        Purpose: Returns all team members (the captain first, then the players, each member once)
+        except the given player.
         """
-        
 
-@synth()
-@synthdepend(Team)
-class Player:
-    """
 
-    >>> team = Team(captain, [player1])
-    >>> player = Player(team)
-    >>> player.get_team() == team
-    True
-
-    
-    >>> team = Team(captain, [player1, player2])
-    >>> player1.team = team
-    >>> player1.get_teammates() == team.get_teammates(player1)
-    True
-    """
-
-    def __init__(self, team: 'Team' = None):
-        """
-        Purpose: Initialize a Player, optionally with a team.
-        """
-        
-
-    def get_team(self) -> 'Team':
-        """
-        Purpose: Returns the team of this player.
-        
-        """
-        
-
-    def get_teammates(self) -> List['Player']:
-        """
-        Purpose: Returns the teammates of this player.
-        If the player is not part of any team, returns an empty list.
-        
-        """
-        
-
-# Test class with all relevant test cases
-class TestTeamPlayer:
-    def setup_method(self):
+@specifies("Team")
+class TestTeamPlayer(unittest.TestCase):
+    def setUp(self):
         self.captain = Player()
         self.player1 = Player()
         self.player2 = Player()
         self.player3 = Player()
 
-        self.empty_list = []
-        self.single_player_list = [self.captain]
-        self.multi_player_list = [self.captain, self.player1, self.player2, self.player3]
+        self.empty_team = Team(self.captain, [])
+        self.single_player_team = Team(self.captain, [self.captain])
+        self.multi_player_team = Team(self.captain, [self.captain, self.player1, self.player2, self.player3])
 
-        self.empty_team = Team(self.captain, self.empty_list)
-        self.single_player_team = Team(self.captain, self.single_player_list)
-        self.multi_player_team = Team(self.captain, self.multi_player_list)
-
-        # Set team for players in multi_player_team
-        self.captain.team = self.multi_player_team
-        self.player1.team = self.multi_player_team
-        self.player2.team = self.multi_player_team
-        self.player3.team = self.multi_player_team
+        for player in (self.captain, self.player1, self.player2, self.player3):
+            player.team = self.multi_player_team
 
     def test_has_player(self):
-        assert not self.empty_team.has_player(self.player1)
-        assert self.single_player_team.has_player(self.captain)
-        assert self.multi_player_team.has_player(self.player2)
-        # Creating a new player that is not part of multi_player_team should return False.
-        assert not self.multi_player_team.has_player(Player())
+        self.assertFalse(self.empty_team.has_player(self.player1))
+        self.assertTrue(self.single_player_team.has_player(self.captain))
+        self.assertTrue(self.multi_player_team.has_player(self.player2))
+        self.assertFalse(self.multi_player_team.has_player(Player()))
 
     def test_count_players(self):
-        assert self.empty_team.count_players() == 0
-        assert self.single_player_team.count_players() == 1
-        assert self.multi_player_team.count_players() == 4
+        self.assertEqual(self.empty_team.count_players(), 0)
+        self.assertEqual(self.single_player_team.count_players(), 1)
+        self.assertEqual(self.multi_player_team.count_players(), 4)
 
     def test_get_teammates(self):
         teammates = self.multi_player_team.get_teammates(self.player1)
-        assert self.player1 not in teammates
-        assert self.captain in teammates
-        assert self.player2 in teammates
-        assert self.player3 in teammates
+        self.assertNotIn(self.player1, teammates)
+        self.assertEqual(teammates, [self.captain, self.player2, self.player3])
+
+    def test_captain_teammates(self):
+        self.assertEqual(self.multi_player_team.get_teammates(self.captain), [self.player1, self.player2, self.player3])
 
     def test_player_get_teammates(self):
         teammates = self.player2.get_teammates()
-        assert self.player2 not in teammates
-        assert self.captain in teammates
-        assert self.player1 in teammates
-        assert self.player3 in teammates
+        self.assertEqual(teammates, [self.captain, self.player1, self.player3])
 
     def test_get_captain(self):
-        assert self.empty_team.get_captain() == self.captain
-        assert self.single_player_team.get_captain() == self.captain
-        assert self.multi_player_team.get_captain() == self.captain
+        self.assertIs(self.empty_team.get_captain(), self.captain)
+        self.assertIs(self.multi_player_team.get_captain(), self.captain)
 
     def test_get_players(self):
-        assert self.empty_team.get_players() == []
-        assert self.single_player_team.get_players() == [self.captain]
-        assert self.multi_player_team.get_players() == [self.captain, self.player1, self.player2, self.player3]
+        self.assertEqual(self.empty_team.get_players(), [])
+        self.assertEqual(self.single_player_team.get_players(), [self.captain])
+        self.assertEqual(self.multi_player_team.get_players(), [self.captain, self.player1, self.player2, self.player3])
+
+
+synth_start()
 
 if __name__ == '__main__':
-    test = TestTeamPlayer()
-    test.setup_method()
-    #test.test_has_player()
-    #test.test_count_players()
-    #test.test_get_teammates()
-    #test.test_player_get_teammates()
-    #test.test_get_captain()
-    #test.test_get_players()
-    synth_start(globals())
-    print("All tests passed.")
-
-    
-    
+    captain, alice, bob = Player(), Player(), Player()
+    team = Team(captain, [alice, bob])
+    alice.team = team
+    print("alice's teammates:", len(alice.get_teammates()))  # 2

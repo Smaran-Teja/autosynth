@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autosynth"
+version = "0.1.0"
+description = "LLM-assisted program synthesis: write stubs, doctests, unittests and property tests; get implementations that pass them"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Daniel Patterson" },
+    { name = "Rachel Chen" },
+    { name = "Lukas Tegge" },
+    { name = "Dreshta Boghra" },
+    { name = "Smaran Teja" },
+]
+dependencies = [
+    "anthropic>=2.17",
+    "hypothesis>=6",
+    "python-dotenv>=1",
+]
+
+[project.optional-dependencies]
+examples = ["matplotlib>=3"]
+dev = ["pytest>=8", "build>=1"]
+
+[project.urls]
+Repository = "https://github.com/Smaran-Teja/autosynth"
+
+[tool.setuptools]
+package-dir = { "" = "app" }
+
+[tool.setuptools.packages.find]
+where = ["app"]
+include = ["autosynth*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"

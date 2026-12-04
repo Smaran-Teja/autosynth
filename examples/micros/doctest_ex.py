@@ -1,4 +1,4 @@
-from synth.lib.synth import synth, synth_start
+from autosynth import synth, synth_start
 
 
 @synth()
@@ -23,4 +23,4 @@ def sortNums(x):
     """
 
 
-synth_start(globals())
+synth_start()

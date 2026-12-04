@@ -1,7 +1,7 @@
 from hypothesis import given
 import hypothesis.strategies as st
-from synth.lib.synth import specifies, synth
-from synth.lib.synth import synth_start
+from autosynth import specifies, synth
+from autosynth import synth_start
 
 @synth()
 def encode(str):
@@ -45,7 +45,7 @@ def test_roundtrip(str):
 
 
 
-synth_start(globals())
+synth_start()
 
 
 

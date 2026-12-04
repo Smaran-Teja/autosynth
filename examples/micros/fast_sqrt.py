@@ -1,4 +1,4 @@
-from synth.lib.synth import synth, synth_start
+from autosynth import synth, synth_start
 
 
 @synth()
@@ -13,4 +13,4 @@ def fast_sqrt(x):
    pass
 
 
-synth_start(globals())
+synth_start()

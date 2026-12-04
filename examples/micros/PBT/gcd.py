@@ -1,4 +1,4 @@
-from synth.lib.synth import synth, synth_start, specifies
+from autosynth import synth, synth_start, specifies
 from hypothesis import given, strategies as st
 
 @synth()
@@ -41,4 +41,4 @@ def gcd_prop(n1, n2):
             
 
     
-synth_start(globals())
+synth_start()

@@ -42,6 +42,8 @@ class Book:
 
 
 # === Comparators ===
+@synth()
+@synthdepend(Book)
 def by_title(b1, b2):
     """
     Purpose: Compares two books by their titles lexicographically.
@@ -55,6 +57,8 @@ def by_title(b1, b2):
     """
     pass
 
+@synth()
+@synthdepend(Book)
 def by_price(b1, b2):
     """
     Purpose: Compares two books by their price numerically.
@@ -70,6 +74,7 @@ def by_price(b1, b2):
 
 
 # === Abstract BST ===
+@synth()
 class ABST:
     def __init__(self, order):
         """
@@ -91,10 +96,13 @@ class ABST:
 
 
 # === Leaf ===
+@synth()
+@synthdepend(ABST, Book, by_title)
 class Leaf(ABST):
     def insert(self, item):
         """
-        Purpose: Insert into a leaf creates a new Node.
+        Purpose: Insert into a leaf creates a new Node holding the item, built as
+        Node(order, data, left, right) with two new empty Leaf subtrees.
 
         >>> leaf = Leaf(by_title)
         >>> new_tree = leaf.insert(Book("A", 10))
@@ -122,6 +130,8 @@ class Leaf(ABST):
 
 
 # === Node ===
+@synth()
+@synthdepend(ABST, Leaf, Book, by_title, by_price)
 class Node(ABST):
     def __init__(self, order, data, left, right):
         """

@@ -1,4 +1,4 @@
-from synth.lib.synth import synth, synth_start, specifies, synthdepend
+from autosynth import synth, synth_start, specifies, synthdepend
 from hypothesis import given, strategies as st
 
 class Letter:
@@ -43,4 +43,4 @@ def word_prop(n1):
             
 
 
-synth_start(globals())
+synth_start()

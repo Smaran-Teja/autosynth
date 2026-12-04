@@ -1,5 +1,5 @@
-from synth.lib.synth import synth, synth_start
-from synth.lib.synthdepend import synthdepend
+from autosynth import synth, synth_start
+from autosynth import synthdepend
 
 
 @synth()
@@ -27,4 +27,4 @@ def separate_paren_groups(x, y):
     ['()', '(())', '(()())']
 
     """
-synth_start(globals())
+synth_start()

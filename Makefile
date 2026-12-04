@@ -1,20 +1,22 @@
-run:
-	python3 -c "import sys; import subprocess; path = input('Enter Path under Examples: '); sys.exit(subprocess.run(['python3', f'examples/{path}']).returncode)"
+PYTHON ?= python3
+
+.PHONY: install test package clean run finance
+
+install:            ## install autosynth (editable) with dev and example dependencies
+	$(PYTHON) -m pip install -e ".[dev,examples]"
+
+test:               ## offline test suite (no API calls)
+	$(PYTHON) -m pytest
+
+package:            ## build the wheel and sdist into dist/
+	$(PYTHON) -c "import shutil; [shutil.rmtree(d, ignore_errors=True) for d in ('build', 'dist', 'app/autosynth.egg-info')]"
+	$(PYTHON) -m build
+
+clean:              ## remove build output, caches and __pycache__ directories
+	$(PYTHON) -c "import shutil, pathlib; [shutil.rmtree(d, ignore_errors=True) for d in ('build', 'dist', 'app/autosynth.egg-info', '.hypothesis')]; pathlib.Path('cache.pys').unlink(missing_ok=True); [shutil.rmtree(p) for p in pathlib.Path('.').rglob('__pycache__') if '.venv' not in p.parts]"
+
+run:                ## run an example: make run EXAMPLE=micros/PBT/gcd.py
+	$(PYTHON) examples/$(EXAMPLE)
 
 finance:
-	python3 -c "import sys; import subprocess; sys.exit(subprocess.run(['python3', 'examples/financetracker/graph_balance.py']).returncode)"
-
-clean:
-	python3 -c "import os; from deletepycache import *; import shutil; open('cache.pys', 'a'); os.remove('cache.pys');  os.makedirs('.venv', exist_ok=True); shutil.rmtree('.venv'); delete_pycache_dirs()"
-
-package: 
-	make clean
-	python3 -c "import os; import shutil; os.makedirs('build', exist_ok=True); shutil.rmtree('build')";
-	python3 -c "import os; import shutil; os.makedirs('dist', exist_ok=True); shutil.rmtree('dist')";
-	python3 -c "import os; import shutil; os.makedirs('app/autosynth.egg-info', exist_ok=True); shutil.rmtree('app/autosynth.egg-info')";
-	python3 setup.py bdist_wheel sdist
-	pip install .
-
-fullFinance:
-	make package
-	python3 -c "import sys; import subprocess; sys.exit(subprocess.run(['python3', 'examples/financetracker/graph_balance.py']).returncode)"
+	$(PYTHON) examples/financetracker/graph_balance.py

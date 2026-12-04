@@ -1,7 +1,7 @@
 from hypothesis import given
 import hypothesis.strategies as st
-from synth.lib.synth import specifies, synth
-from synth.lib.synth import synth_start
+from autosynth import specifies, synth
+from autosynth import synth_start
 
 
 
@@ -37,4 +37,4 @@ def test_largest(nums):
 def test_membership(nums):
   assert findLargest(nums) in nums, f"{findLargest(nums)} is the output, and doesn't satisfy membership invariant"
 
-synth_start(globals())
+synth_start()

@@ -1,4 +1,4 @@
-from synth.lib.synth import synth, synth_start, synthdepend
+from autosynth import synth, synth_start, synthdepend
 
 @synth()
 def numWords(string):
@@ -37,4 +37,4 @@ def avgLengthOfWord(string):
 
 
 
-synth_start(globals())
+synth_start()

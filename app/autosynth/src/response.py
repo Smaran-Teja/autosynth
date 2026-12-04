@@ -1,38 +1,32 @@
-def extract(str, only = ("class", "def")):
-    if not "```" in str:
-        # in this case, our best guess is that it actually just
-        # gave us the literal code
-        return str
+import re
+
+_FENCE = re.compile(r"^[ \t]*```[ \t]*(\w*)[ \t]*$")
+
+
+def extract(text: str) -> str:
+    '''
+    Returns the code from the model's response: the contents of the first ```python (or untagged) code block,
+    or the whole response if it has no code block.
+    '''
+    if text is None:
+        return ""
+    if "```" not in text:
+        # in this case, our best guess is that it actually just gave us the literal code
+        return text
 
     out = []
-    phase = "pre"
-    for l in str.split("\n"):
-        if phase == "pre" and l.startswith("```python"):
-            phase = "code"
+    state = "outside"  # outside a block / inside a python block / inside some other block
+    for line in text.split("\n"):
+        fence = _FENCE.match(line)
+        if state == "outside":
+            if fence:
+                state = "python" if fence.group(1).lower() in ("", "python", "py", "python3") else "other"
             continue
-        if phase == "pre" and l.startswith("``` python"):
-            phase = "code"
+        if state == "other":
+            if fence and fence.group(1) == "":
+                state = "outside"
             continue
-        if phase == "pre" and l.startswith("```"):
-            phase = "code"
-            continue
-        if phase == "code" and l.startswith("def") and "def" in only:
-            phase = "def"
-            out.append(l)
-            continue
-        if phase == "code" and l.startswith("class") and "class" in only:
-            phase = "class"
-            out.append(l)
-            continue
-        if phase == "code" and l.startswith("```"):
-            phase = "pre"
-            continue
-        if phase == "def" and l.startswith("```"):
+        if fence and fence.group(1) == "":
             break
-        if phase == "def":
-            out.append(l)
-        if phase == "class" and l.startswith("```"):
-            break
-        if phase == "class":
-            out.append(l)
+        out.append(line)
     return "\n".join(out)

@@ -1,5 +1,5 @@
-from synth.lib.synth import synth, synth_start
-from synth.lib.synthdepend import synthdepend
+from autosynth import synth, synth_start
+from autosynth import synthdepend
 
 
 @synth()
@@ -21,5 +21,5 @@ def binaryAdd(x, y):
     >>> binaryAdd('1001', '110')
     '1111'
     """
-synth_start(globals())
+synth_start()
 print(binaryAdd('1000', '1010'))

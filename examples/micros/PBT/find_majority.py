@@ -1,4 +1,4 @@
-from synth.lib.synth import synth, synth_start, specifies
+from autosynth import synth, synth_start, specifies
 from hypothesis import given, strategies as st
 
 @synth()
@@ -32,4 +32,4 @@ def test_majority(lon):
     if(maybe_maj != -1):
         assert validCount, f"output {maybe_maj} does not satify invariant"
 
-synth_start(globals())
+synth_start()

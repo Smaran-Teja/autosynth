@@ -1,7 +1,6 @@
-from dotenv import load_dotenv
-load_dotenv()
 import traceback
 from . import format_utils as format
+from .utils import own_attr
 
 
 def synthPBT(object: object, synth_object:object) -> bool:
@@ -13,12 +12,12 @@ def synthPBT(object: object, synth_object:object) -> bool:
     success = True
     failed = ""
 
-    if (not hasattr(object, "__pbt_specs__")):
+    if (not own_attr(object, "__pbt_specs__")):
         format.warn_msg("No property tests given for " + synth_object.__name__)
         return True
     
 
-    synth_object.__pbt_specs__ = object.__pbt_specs__
+    synth_object.__pbt_specs__ = own_attr(object, "__pbt_specs__")
     for spec in synth_object.__pbt_specs__:  
         try: 
             spec() # literally just run it...

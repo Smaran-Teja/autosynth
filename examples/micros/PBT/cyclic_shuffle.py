@@ -1,8 +1,10 @@
-from synth import synth_start, synth, specifies
+import random
+from autosynth import synth_start, synth, specifies, synthdepend
 from hypothesis import given, strategies as st
 import unittest
 
 @synth()
+@synthdepend(random)
 def cyclic_shuffle(s): 
     """
     Purpose: Takes a string and shifts its contents a random number of places i.e., 
@@ -37,6 +39,6 @@ class Class_Test (unittest.TestCase):
         self.assertEqual(out, 100)
 
 
-synth_start(globals())
+synth_start()
 
 

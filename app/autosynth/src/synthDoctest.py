@@ -1,7 +1,5 @@
 from doctest import DocTestFinder, DocTestRunner
 from typing import Any, List
-from dotenv import load_dotenv
-load_dotenv()
 import traceback
 from . import format_utils as format
 
@@ -47,29 +45,18 @@ def synthDoctest(object:object, synth_object:object, environment: dict[str, Any]
         # but this way, we can store results in a list by providing our own lambda object for out
         # out is a parameter of run that is a object that defines what to do with a processed result
 
-        finder = DocTestFinder(verbose=False) 
+        finder = DocTestFinder(verbose=False)
         runner = DocTestRunner(verbose=True)
 
+        # Run against a copy of the module's globals so doctests can't add or rebind the module's names.
+        # For a class, the finder also collects the doctests of its methods.
+        globs = dict(environment)
+
         format.pending_msg("Running tests in \"" + synth_object.__name__ + "\"...")
-        for test in finder.find(synth_object, synth_object.__name__, globs = environment):
+        # module=False: collect every doctest in the object, without filtering methods by which module they appear to
+        # come from (that check silently skips methods of exec'd classes whose module isn't in sys.modules)
+        for test in finder.find(synth_object, synth_object.__name__, module = False, globs = globs):
             runner.run(test, compileflags=None,  out = lambda x: runnerResults.append(x))
-        
-        # storing inner method objects to run doctests for them
-        class_method_names = [] # the names
-        class_methods = [] # the objects
-
-
-        for method_name in dir(synth_object): 
-            if callable(getattr(synth_object, method_name)) and not method_name.startswith('__'):
-                environment[method_name] = getattr(synth_object, method_name)
-                class_method_names.append(method_name)
-                class_methods.append(getattr(synth_object, method_name))
-        
-        #running doctests for inner methods
-        for i in range(len(class_method_names)):
-            format.pending_msg("Running tests in \"" + class_method_names[i] + "\"...")
-            for test in finder.find(class_methods[i], class_method_names[i], globs=environment):
-                runner.run(test, compileflags=None,  out = lambda x: runnerResults.append(x))
 
     except Exception as e:
 

@@ -1,4 +1,4 @@
-from synth.lib.synth import synth, synth_start, specifies, synthdepend
+from autosynth import synth, synth_start, specifies, synthdepend
 from hypothesis import given, strategies as st
 
 @synth()
@@ -27,4 +27,4 @@ def test_high_protein(grams: int, totalCalories: int):
     assert  expected == out, f"Output: {out} \n Expected value: {expected}"
 
 
-synth_start(globals())
+synth_start()

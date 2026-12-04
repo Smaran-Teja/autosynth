@@ -1,56 +1,78 @@
+'''
+Cache of validated synthesized code, stored in cache.pys in the current directory.
+
+An entry is keyed on everything the generated code depends on: the object's stub source, its specifications,
+its dependencies, and the model. Changing any of these means the object is synthesized again.
+'''
+import hashlib
+import inspect
+import pickle
 from pathlib import Path
 
-import pickle
-import hashlib
-import dataclasses
-import dis
+from .utils import ImportDep, ModuleDep, dependent_source, object_source, own_attr
+
+CACHE_FILE = "cache.pys"
+
+_entries = None  # loaded on first use
+
+
+def _path() -> Path:
+    return Path.cwd() / CACHE_FILE
+
+
+def _load() -> dict:
+    global _entries
+    if _entries is None:
+        path = _path()
+        try:
+            with open(path, "rb") as f:
+                _entries = pickle.load(f)
+        except FileNotFoundError:
+            _entries = {}
+        except Exception:
+            _entries = {}  # unreadable cache: start over
+    return _entries
+
 
 def save():
-    pickle.dump(SYNTH, open("cache.pys","wb"))
+    with open(_path(), "wb") as f:
+        pickle.dump(_load(), f)
 
-SYNTH = {}
-if not Path("cache.pys").exists():
-    save()
-else:
-    SYNTH = pickle.load(open("cache.pys", "rb"))
 
-def key(v):
-    if callable(v):
-        return fnkey(v)
-    elif dataclasses.is_dataclass(v):
-        return clskey(v)
-    else:
-        return genkey(v)
+def _source(obj) -> str:
+    try:
+        return object_source(obj)
+    except (OSError, TypeError):
+        return f"{getattr(obj, '__name__', obj)!r}:{getattr(obj, '__doc__', '')!r}"
 
-def genkey(v):
-    k = (v.__name__, v.__doc__)
 
-def clskey(cls):
-    flds = [(field.name, field.type) for field in dataclasses.fields(cls)]
+def _dependency_key(dep) -> str:
+    if isinstance(dep, (ModuleDep, ImportDep)):
+        return dep.import_line()
+    try:
+        return dependent_source(dep)
+    except (OSError, TypeError):
+        return repr(dep)
 
-    k = (cls.__name__, cls.__doc__, flds)
-    return hashlib.sha256(bytes(str(k), "utf-8")).hexdigest()
 
-def fnkey(fn):
-    def mkey(v):
-        if callable(v):
-            return fnkey(v)
-        else:
-            return v
-    if fn.__name__ == "<lambda>":
-        # Potentially we should always do this, but for lambdas,
-        # we use the actual code as part of the cache, since we
-        # have _nothing_ else.
-        pkey = dis.Bytecode(fn).dis()
-    else:
-        pkey = fn.__name__
+def key(obj) -> str:
+    from .query import MODEL  # imported here to avoid a circular import
 
-    k = (pkey, fn.__doc__)
-    return hashlib.sha256(bytes(str(k), "utf-8")).hexdigest()
+    parts = [
+        MODEL,
+        obj.__name__,
+        _source(obj),
+        *(_source(spec) for spec in own_attr(obj, "__pbt_specs__", [])),
+        *(_source(spec) for spec in own_attr(obj, "__unittest_specs__", [])),
+        *(_dependency_key(dep) for dep in own_attr(obj, "__synth_dependents__", [])),
+    ]
+    return hashlib.sha256("\0".join(parts).encode("utf-8")).hexdigest()
+
 
 def lookup(key):
-    return SYNTH.get(key)
+    return _load().get(key)
+
 
 def store(key, value):
-    SYNTH[key] = value
+    _load()[key] = value
     save()

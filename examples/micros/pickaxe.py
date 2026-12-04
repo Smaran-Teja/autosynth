@@ -1,4 +1,4 @@
-from synth.lib.synth import synth, synth_start, synthdepend
+from autosynth import synth, synth_start, synthdepend
 
 @synth()
 def can_make_pickaxe(inventory):
@@ -37,5 +37,5 @@ def make_pickaxe(inventory):
     """
 
 
-synth_start(globals())
+synth_start()
 

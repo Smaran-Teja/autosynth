@@ -1,8 +1,7 @@
 import unittest
-from dotenv import load_dotenv
-load_dotenv()
 import traceback
 from . import format_utils as format
+from .utils import own_attr
 from io import StringIO
 
 
@@ -33,11 +32,11 @@ def synthUnittest(object:object, synth_object:object) -> bool:
     runnerResults : StringIO = StringIO()
 
     try: 
-        if (not hasattr(object, "__unittest_specs__")):
+        if (not own_attr(object, "__unittest_specs__")):
             format.warn_msg("No unittests provided to validate, moving onto property tests")
             return True
         
-        synth_object.__unittest_specs__ = object.__unittest_specs__
+        synth_object.__unittest_specs__ = own_attr(object, "__unittest_specs__")
 
         for spec in synth_object.__unittest_specs__:  
             suite = unittest.TestLoader().loadTestsFromTestCase(spec)

@@ -1,7 +1,7 @@
 from hypothesis import given
 import hypothesis.strategies as st
-from synth.lib.synth import specifies, synth
-from synth.lib.synth import synth_start
+from autosynth import specifies, synth
+from autosynth import synth_start
 
 
 @synth(num_tries = 2)
@@ -79,4 +79,4 @@ def test_encode_valid_num(str):
     encoded = p.encode(str)
     assert encoded >= 0 and encoded <= 256, f"encode output: \"encode({str}) = {encoded}\" =  is not in range [0, 256]"
 
-synth_start(globals())
+synth_start()

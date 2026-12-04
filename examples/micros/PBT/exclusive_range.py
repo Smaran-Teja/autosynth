@@ -1,4 +1,4 @@
-from synth.lib.synth import synth, synth_start, specifies
+from autosynth import synth, synth_start, specifies
 from hypothesis import given, strategies as st
 
 @synth()
@@ -28,4 +28,4 @@ def test_exclusive_range(n, lo, hi):
 
 
 
-synth_start(globals())
+synth_start()
